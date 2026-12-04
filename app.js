@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var APP_VERSION='9';
+var APP_VERSION='10';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=5,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
 var PAL=['#bfe3f5','#f9d5a7','#cfe8b8','#f4c1d6','#d9c8f2','#fbe7a1','#b9e6d9','#f2c4b3','#c9d6f7','#e3e3b0','#efd0ec','#e8d5bc','#f8c9c9'];
@@ -266,7 +266,8 @@ function renderTray(){
 }
 function renderInfo(){
   var inf=$('info');inf.textContent='';
-  if(!sel){inf.appendChild(el('div','t h','Glissez un élève ou la poignée ⋮ d’un cours pour le déplacer (au doigt : maintenez puis glissez). Touchez un élève pour régler sa durée.'));return}
+  inf.hidden=!sel;
+  if(!sel)return;
   var t=el('div','t');
   if(sel.type==='student'){
     var n=sel.name,p=place[n];
@@ -335,6 +336,7 @@ function startDrag(p,e){
   document.body.appendChild(ghost);
   drag={label:ghost.textContent,pl:pl,id:p.id,x:e?e.clientX:p.e0.x,y:e?e.clientY:p.e0.y,ghost:ghost,tgt:null,prev:null,raf:0,lift:p.el.classList.contains('hd')?p.el.parentNode:p.el};
   drag.lift.classList.add('lifting');press=null;
+  if(pl.type==='student'&&p.el.classList.contains('chip')&&window.innerWidth<700)setTray(true,false);
   try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}
   updateDrag();tick();
 }
@@ -489,8 +491,35 @@ buildSkeleton();
 $('undo').addEventListener('click',undo);
 $('refresh').addEventListener('click',function(){sync()});
 $('filter').addEventListener('input',renderTray);
-$('tgl').addEventListener('click',function(){document.body.classList.toggle('tc');$('tgl').textContent=document.body.classList.contains('tc')?'▴':'▾'});
-window.addEventListener('resize',function(){if(!drag)render()});
+/* Liste « À placer » repliable ; repliée par défaut sur téléphone */
+function setTray(closed,save){
+  document.body.classList.toggle('tc',closed);$('tgl').textContent=closed?'▴':'▾';
+  if(save)try{localStorage.setItem('edt.tray',closed?'1':'0')}catch(_){}
+}
+(function(){var v=null;try{v=localStorage.getItem('edt.tray')}catch(_){}setTray(v==null?window.innerWidth<700:v==='1',false)})();
+$('tgl').addEventListener('click',function(){setTray(!document.body.classList.contains('tc'),true)});
+$('tcount').addEventListener('click',function(){setTray(!document.body.classList.contains('tc'),true)});
+
+/* Zoom : pincer à deux doigts sur la grille élargit les colonnes, et les noms s'affichent en entier */
+var zoom=1,pinch=null,zraf=0;
+try{zoom=Math.max(1,Math.min(3,+localStorage.getItem('edt.zoom')||1))}catch(_){}
+function applyZoom(){var w=gridwrap.clientWidth*zoom;$('days').style.width=$('gbody').style.width=zoom>1.01?w+'px':''}
+function tdist(e){var a=e.touches[0],b=e.touches[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+gridwrap.addEventListener('touchstart',function(e){
+  if(e.touches.length!==2||drag)return;cancelPress();
+  var r=gridwrap.getBoundingClientRect();
+  pinch={d0:tdist(e),z0:zoom,cx:(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,sl:gridwrap.scrollLeft};
+},{passive:true});
+/* Pas de render() pendant le pincement : il remplacerait les éléments touchés et les événements suivants seraient perdus */
+document.addEventListener('touchmove',function(e){
+  if(!pinch||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();
+  zoom=Math.max(1,Math.min(3,pinch.z0*tdist(e)/pinch.d0));
+  if(!zraf)zraf=requestAnimationFrame(function(){zraf=0;applyZoom();gridwrap.scrollLeft=(pinch?(pinch.sl+pinch.cx)*zoom/pinch.z0-pinch.cx:gridwrap.scrollLeft)});
+},{passive:false});
+function endPinch(e){if(pinch&&e.touches.length<2){pinch=null;render();try{localStorage.setItem('edt.zoom',String(zoom))}catch(_){}}}
+document.addEventListener('touchend',endPinch,true);document.addEventListener('touchcancel',endPinch,true);
+applyZoom();
+window.addEventListener('resize',function(){if(!drag){applyZoom();render()}});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 
 var needReload=false,reloaded=false;

@@ -15,13 +15,14 @@ button{cursor:pointer}
 .pill.ok{color:var(--ok)}.pill.bad{color:var(--bad);background:#fbe9e7}
 .ib{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:34px;height:34px;font-size:1.05rem;color:var(--fg);padding:0;flex:none}
 .ib:disabled{opacity:.4}
-#gridwrap{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:var(--surface);position:relative;overscroll-behavior:contain}
+#gridwrap{flex:1;min-height:0;overflow-y:auto;overflow-x:auto;touch-action:pan-x pan-y;background:var(--surface);position:relative;overscroll-behavior:contain}
 #days,#gbody{display:grid;grid-template-columns:34px repeat(4,minmax(0,1fr))}
 #days{position:sticky;top:0;z-index:6;background:var(--surface);border-bottom:1px solid var(--line);height:28px}
 #days div{display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.8rem;border-left:1px solid var(--line)}
 #days div:first-child{border-left:0}
 #gbody{height:768px}
-.axis{position:relative}
+.axis{position:sticky;left:0;z-index:5;background:var(--surface)}
+#days div:first-child{position:sticky;left:0;z-index:7;background:var(--surface)}
 .axis span{position:absolute;right:4px;font-size:.7rem;color:var(--muted);transform:translateY(-50%)}
 .col{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(#cfd5df 1px,transparent 1px),linear-gradient(#eceff4 1px,transparent 1px);background-size:100% 96px,100% 48px}
 .blk{position:absolute;left:2px;right:2px;border-radius:7px;overflow:hidden;display:flex;box-shadow:0 1px 2px rgba(0,0,0,.18);z-index:2;color:#1b2430}
@@ -47,6 +48,7 @@ button{cursor:pointer}
 .wide .ens .nm{font-size:.85rem}
 .prev{position:absolute;left:2px;right:2px;border-radius:7px;border:2px dashed var(--ok);background:rgba(46,125,50,.15);z-index:4;pointer-events:none}
 .prev.bad{border-color:var(--bad);background:rgba(179,38,30,.15)}
+#info[hidden]{display:none}
 #info{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 10px;background:#fff;border-top:1px solid var(--line);min-height:46px;font-size:.82rem}
 #info .t{flex:1 1 140px;min-width:0}
 #info b{display:block;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -61,7 +63,8 @@ button{cursor:pointer}
 #tray{flex:none;background:#fff;border-top:2px solid var(--accent);display:flex;flex-direction:column;max-height:30dvh;padding-bottom:env(safe-area-inset-bottom,0px)}
 #tray.drop{background:#e8f3e5;box-shadow:inset 0 0 0 3px var(--ok)}
 #trayh{display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none}
-#trayh strong{font-size:.85rem;white-space:nowrap}
+#trayh strong{font-size:.85rem;white-space:nowrap;cursor:pointer;flex:1}
+body:not(.tc) #trayh strong{flex:none}
 #filter{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.85rem}
 #chips{overflow-y:auto;padding:0 10px 10px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overscroll-behavior:contain}
 body.tc #chips,body.tc #filter{display:none}
