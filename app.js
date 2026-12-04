@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var APP_VERSION='3';
+var APP_VERSION='4';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=10,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
 var PAL=['#8fc4f2','#ffb57d','#9ddc8f','#f39bc0','#bfa2f2','#fbe07a','#7fd8c8','#f2907e','#9eaaf5','#d2e47c','#e3a3e8','#e8c79a','#a8e2f5','#c4c9a4'];
@@ -229,9 +229,7 @@ function render(){
       bindDrag(s,function(){return {type:'student',name:n}});
       s.addEventListener('click',function(ev){
         ev.stopPropagation();if(justDragged)return;
-        if(sel&&sel.type==='student'&&sel.name!==n){
-          var r=s.getBoundingClientRect(),who=sel.name;if(doOp(function(){return opJoin(who,g.cid,i+(ev.clientY>r.top+r.height/2?1:0))})){sel=null;render()}
-        }else selectStudent(n);
+        selectStudent(n);
       });
       sg.appendChild(s);
     });
@@ -258,7 +256,7 @@ function renderTray(){
 }
 function renderInfo(){
   var inf=$('info');inf.textContent='';
-  if(!sel){inf.appendChild(el('div','t h','Touchez un élève pour le choisir, puis un créneau libre ou un cours. Ou maintenez le doigt pour le glisser.'));return}
+  if(!sel){inf.appendChild(el('div','t h','Glissez un élève ou la poignée ⋮ d’un cours pour le déplacer (au doigt : maintenez puis glissez). Touchez un élève pour régler sa durée.'));return}
   var t=el('div','t');
   if(sel.type==='student'){
     var n=sel.name,p=place[n];
@@ -277,7 +275,7 @@ function renderInfo(){
     var g=gs.filter(function(x){return x.cid===sel.cid})[0];
     if(!g){sel=null;renderInfo();return}
     t.appendChild(el('b',null,'Cours du '+DAYS[g.day].toLowerCase()+' · '+fmt(g.start)+' à '+fmt(g.start+g.dur)));
-    t.appendChild(el('span','h',g.members.length+' élève'+(g.members.length>1?'s':'')+'. Touchez un créneau libre pour le déplacer.'));
+    t.appendChild(el('span','h',g.members.length+' élève'+(g.members.length>1?'s':'')+'. Glissez la poignée ⋮ pour le déplacer.'));
     inf.appendChild(t);
     var rb=el('button','btn warn','Retirer le cours');rb.type='button';
     rb.addEventListener('click',function(){var c=g.cid;sel=null;doOp(function(){return opUnplaceGroup(c)})});inf.appendChild(rb);
@@ -290,12 +288,8 @@ function groupOffset(n){
 }
 function selectStudent(n){sel=(sel&&sel.type==='student'&&sel.name===n)?null:{type:'student',name:n};render()}
 function selectGroup(cid){sel=(sel&&sel.type==='group'&&sel.cid===cid)?null:{type:'group',cid:cid};render()}
-function gridTap(day,y){
-  var cr=cols[day].getBoundingClientRect(),t=START+(y-cr.top)/PPM,start=Math.floor(t/STEP)*STEP;
-  if(sel&&sel.type==='student'){var who=sel.name;if(doOp(function(){return opNew(who,day,start)})){sel=null;render()}}
-  else if(sel&&sel.type==='group'){var c=sel.cid;doOp(function(){return opMoveGroup(c,day,start)})}
-  else if(sel){sel=null;render()}
-}
+/* Toucher la grille ne déplace rien : on désélectionne seulement (seul le glisser déplace) */
+function gridTap(){if(sel){sel=null;render()}}
 var toastT=0;
 function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},3200)}
 
