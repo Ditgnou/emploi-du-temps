@@ -1,9 +1,9 @@
 (function(){
 'use strict';
-var APP_VERSION='4';
+var APP_VERSION='5';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=10,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
-var PAL=['#8fc4f2','#ffb57d','#9ddc8f','#f39bc0','#bfa2f2','#fbe07a','#7fd8c8','#f2907e','#9eaaf5','#d2e47c','#e3a3e8','#e8c79a','#a8e2f5','#c4c9a4'];
+var PAL=['#bfe3f5','#f9d5a7','#cfe8b8','#f4c1d6','#d9c8f2','#fbe7a1','#b9e6d9','#f2c4b3','#c9d6f7','#e3e3b0','#efd0ec','#e8d5bc','#f8c9c9'];
 var PART=['DE','DU','DES','LE','LA','VAN','VON','EL','DI','DA'];
 var $=function(id){return document.getElementById(id)};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -211,7 +211,7 @@ function render(){
   gs=groups();var dc=displayColors(gs);
   var wide=cols[0].clientWidth>=135;
   cols.forEach(function(c){c.textContent='';c.classList.toggle('wide',wide)});
-  var ens=el('div','ens');ens.appendChild(el('span','tm','19:30 · 🔒'));ens.appendChild(el('span','nm','Ensemble de clarinettes'));pos(ens,ENS.s,ENS.e-ENS.s);cols[ENS.day].appendChild(ens);
+  var ens=el('div','ens');ens.appendChild(el('span','tm','19:30'));ens.appendChild(el('span','nm','Ensemble de clarinettes'));pos(ens,ENS.s,ENS.e-ENS.s);cols[ENS.day].appendChild(ens);
   gs.forEach(function(g){
     var b=el('div','blk');pos(b,g.start,g.dur);b.style.background=PAL[dc[g.cid]];b.dataset.cid=g.cid;
     if(check(g.day,g.start,g.dur,g.cid,gs))b.classList.add('clash');
@@ -223,7 +223,7 @@ function render(){
     g.members.forEach(function(n,i){
       var d=dur(n),s=el('div','seg'+(i?' sp':''));s.style.height=(d*PPM)+'px';s.dataset.name=n;
       if(sel&&sel.type==='student'&&sel.name===n)s.classList.add('sel');
-      if(d>=30||wide)s.appendChild(el('span','tm',fmt(acc)));
+      if(!i)s.appendChild(el('span','tm',fmt(g.start)));
       s.appendChild(el('span','nm',shortName(n,wide)));
       acc+=d;
       bindDrag(s,function(){return {type:'student',name:n}});
