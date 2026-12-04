@@ -60,7 +60,7 @@ button{cursor:pointer}
 .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 11px;color:var(--fg)}
 .btn.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .btn.warn{color:var(--bad);border-color:#e7b9b4}
-#tray{flex:none;background:#fff;border-top:2px solid var(--accent);display:flex;flex-direction:column;max-height:30dvh;padding-bottom:env(safe-area-inset-bottom,0px)}
+#tray{flex:none;background:#fff;border-top:2px solid var(--accent);display:flex;flex-direction:column;max-height:30dvh;padding-bottom:max(env(safe-area-inset-bottom,0px),10px)}
 #tray.drop{background:#e8f3e5;box-shadow:inset 0 0 0 3px var(--ok)}
 #trayh{display:flex;align-items:center;gap:8px;padding:6px 10px;flex:none}
 #trayh strong{font-size:.85rem;white-space:nowrap;cursor:pointer;flex:1}
@@ -89,3 +89,9 @@ body.tc #chips,body.tc #filter{display:none}
 #dlg .row{display:flex;gap:8px}
 #dlg p{margin:0;font-size:.8rem}
 .msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+
+/* Liste repliée : barre bien visible */
+body.tc #tray{background:var(--accent);border-top:0}
+body.tc #trayh{padding:10px 12px}
+body.tc #trayh strong{color:#fff;font-size:1rem}
+body.tc #tray .ib{background:#fff}

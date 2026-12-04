@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var APP_VERSION='10';
+var APP_VERSION='11';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=5,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
 var PAL=['#bfe3f5','#f9d5a7','#cfe8b8','#f4c1d6','#d9c8f2','#fbe7a1','#b9e6d9','#f2c4b3','#c9d6f7','#e3e3b0','#efd0ec','#e8d5bc','#f8c9c9'];
@@ -502,7 +502,7 @@ $('tcount').addEventListener('click',function(){setTray(!document.body.classList
 
 /* Zoom : pincer à deux doigts sur la grille élargit les colonnes, et les noms s'affichent en entier */
 var zoom=1,pinch=null,zraf=0;
-try{zoom=Math.max(1,Math.min(3,+localStorage.getItem('edt.zoom')||1))}catch(_){}
+var zdef=window.innerWidth<700?2:1;try{var zs=localStorage.getItem('edt.zoom2');zoom=Math.max(1,Math.min(3,zs==null?zdef:(+zs||1)))}catch(_){zoom=zdef}
 function applyZoom(){var w=gridwrap.clientWidth*zoom;$('days').style.width=$('gbody').style.width=zoom>1.01?w+'px':''}
 function tdist(e){var a=e.touches[0],b=e.touches[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
 gridwrap.addEventListener('touchstart',function(e){
@@ -516,7 +516,7 @@ document.addEventListener('touchmove',function(e){
   zoom=Math.max(1,Math.min(3,pinch.z0*tdist(e)/pinch.d0));
   if(!zraf)zraf=requestAnimationFrame(function(){zraf=0;applyZoom();gridwrap.scrollLeft=(pinch?(pinch.sl+pinch.cx)*zoom/pinch.z0-pinch.cx:gridwrap.scrollLeft)});
 },{passive:false});
-function endPinch(e){if(pinch&&e.touches.length<2){pinch=null;render();try{localStorage.setItem('edt.zoom',String(zoom))}catch(_){}}}
+function endPinch(e){if(pinch&&e.touches.length<2){pinch=null;render();try{localStorage.setItem('edt.zoom2',String(zoom))}catch(_){}}}
 document.addEventListener('touchend',endPinch,true);document.addEventListener('touchcancel',endPinch,true);
 applyZoom();
 window.addEventListener('resize',function(){if(!drag){applyZoom();render()}});
