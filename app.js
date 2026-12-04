@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var APP_VERSION='1';
+var APP_VERSION='2';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=10,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
 var PAL=['#bfe3f5','#f9d5a7','#cfe8b8','#f4c1d6','#d9c8f2','#fbe7a1','#b9e6d9','#f2c4b3','#c9d6f7','#e3e3b0'];
@@ -113,7 +113,6 @@ function opJoin(n,cid,idx){
     var pos=same.members.indexOf(n); if(pos>=0&&pos<idx)idx--;}
   delete place[n]; var list=groups(),g=list.filter(function(x){return x.cid===cid})[0];
   if(!g)return {err:'Cours introuvable.'};
-  if(g.members.length>=4)return {err:'Un cours compte 4 élèves au maximum.'};
   var e=check(g.day,g.start,g.dur+dur(n),cid,list); if(e)return {err:e};
   var mem=g.members.slice(); mem.splice(Math.max(0,Math.min(idx,mem.length)),0,n);
   mem.forEach(function(x,i){place[x]={day:g.day,start:g.start,order:i,cid:g.cid,color:g.color}});
@@ -188,14 +187,14 @@ function buildSkeleton(){
   DAYS.forEach(function(d,i){
     days.appendChild(el('div',null,d));
     var c=el('div','col');c.dataset.day=i;gb.appendChild(c);cols.push(c);
-    c.addEventListener('click',function(e){if(justDragged||e.target!==c&&!e.target.classList.contains('ens'))return;gridTap(i,e.clientY)});
+    c.addEventListener('click',function(e){if(justDragged||e.target!==c&&!e.target.closest('.ens'))return;gridTap(i,e.clientY)});
   });
 }
 function render(){
   gs=groups();
   var wide=cols[0].clientWidth>=135;
   cols.forEach(function(c){c.textContent='';c.classList.toggle('wide',wide)});
-  var ens=el('div','ens','Ensemble · 19:30 à 21:00');pos(ens,ENS.s,ENS.e-ENS.s);cols[ENS.day].appendChild(ens);
+  var ens=el('div','ens');ens.appendChild(el('span','tm','19:30 · 🔒'));ens.appendChild(el('span','nm','Ensemble de clarinettes'));pos(ens,ENS.s,ENS.e-ENS.s);cols[ENS.day].appendChild(ens);
   gs.forEach(function(g){
     var b=el('div','blk');pos(b,g.start,g.dur);b.style.background=PAL[g.color%PAL.length];b.dataset.cid=g.cid;
     if(check(g.day,g.start,g.dur,g.cid,gs))b.classList.add('clash');

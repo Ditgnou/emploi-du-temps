@@ -2,8 +2,8 @@
 
 Appli web installable (PWA) pour organiser l'emploi du temps des cours de musique, hors connexion, synchronisée entre téléphone, tablette et ordinateur.
 
-- Grille du mardi au vendredi, de 13h à 21h, par pas de 10 minutes. Ensemble fixe le jeudi de 19h30 à 21h.
-- Un cours regroupe 1 à 4 élèves ; sa durée est la somme des leurs (20 ou 30 min par élève, 20 par défaut).
+- Grille du mardi au vendredi, de 13h à 21h, par pas de 10 minutes. Ensemble de clarinettes fixe le jeudi de 19h30 à 21h, affiché comme un cours mais non déplaçable.
+- Un cours regroupe un ou plusieurs élèves, sans limite ; sa durée est la somme des leurs (20 ou 30 min par élève, 20 par défaut).
 - À la souris on glisse directement, au doigt on maintient appuyé puis on glisse, ou on touche un élève puis un créneau.
 - Tout est gardé dans l'appareil (IndexedDB) et l'appli s'ouvre sans réseau (service worker).
 
