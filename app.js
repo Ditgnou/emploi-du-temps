@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var APP_VERSION='11';
+var APP_VERSION='12';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=5,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
 var PAL=['#bfe3f5','#f9d5a7','#cfe8b8','#f4c1d6','#d9c8f2','#fbe7a1','#b9e6d9','#f2c4b3','#c9d6f7','#e3e3b0','#efd0ec','#e8d5bc','#f8c9c9'];
@@ -205,6 +205,13 @@ function buildView(){
 
 /* ---------- Affichage ---------- */
 function pos(e,start,d){e.style.top=((start-START)*PPM)+'px';e.style.height=(d*PPM)+'px'}
+var dts=[];
+function duree(m){return Math.floor(m/60)+'h'+(m%60<10?'0':'')+(m%60)}
+function renderTotals(){
+  var t=[0,0,0,0];gs.forEach(function(g){t[g.day]+=g.dur});t[ENS.day]+=ENS.e-ENS.s;
+  t.forEach(function(m,i){dts[i].textContent=m?duree(m):''});
+  $('ttot').textContent='Semaine : '+duree(t.reduce(function(a,b){return a+b},0));
+}
 function buildSkeleton(){
   var days=$('days'),gb=$('gbody');
   days.appendChild(el('div'));
@@ -212,7 +219,7 @@ function buildSkeleton(){
   var ax=gb.firstChild;
   for(var h=13;h<=21;h++){var s=el('span',null,h+'h');s.style.top=((h-13)*96)+'px';if(h===13)s.style.top='8px';if(h===21)s.style.top='760px';ax.appendChild(s)}
   DAYS.forEach(function(d,i){
-    days.appendChild(el('div',null,d));
+    var dh=el('div',null,d);dh.appendChild(el('span','dt',''));days.appendChild(dh);dts.push(dh.lastChild);
     var c=el('div','col');c.dataset.day=i;gb.appendChild(c);cols.push(c);
     c.addEventListener('click',function(e){if(justDragged||e.target!==c&&!e.target.closest('.ens'))return;gridTap(i,e.clientY)});
   });
@@ -245,7 +252,7 @@ function render(){
     });
     b.appendChild(sg);cols[g.day].appendChild(b);
   });
-  renderTray();renderInfo();
+  renderTotals();renderTray();renderInfo();
   $('undo').disabled=!undoStack.length;
 }
 function renderTray(){

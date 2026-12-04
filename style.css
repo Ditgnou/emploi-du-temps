@@ -95,3 +95,7 @@ body.tc #tray{background:var(--accent);border-top:0}
 body.tc #trayh{padding:10px 12px}
 body.tc #trayh strong{color:#fff;font-size:1rem}
 body.tc #tray .ib{background:#fff}
+
+#days .dt{font-weight:500;color:var(--muted);font-size:.72rem;margin-left:5px}
+#ttot{font-size:.8rem;color:var(--muted);white-space:nowrap}
+body.tc #ttot{color:#dfe6f0}
