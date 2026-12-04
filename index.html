@@ -13,7 +13,7 @@
 <header id="top"><h1>Emploi du temps</h1><span id="stat" class="pill">Chargement…</span><button id="undo" class="ib" type="button" aria-label="Annuler la dernière action" disabled>↶</button><button id="refresh" class="ib" type="button" aria-label="Synchroniser maintenant">⟳</button><button id="reg" class="ib" type="button" aria-label="Réglages">⚙</button></header>
 <div id="gridwrap"><div id="days"></div><div id="gbody"></div></div>
 <div id="info"></div>
-<section id="tray"><div id="trayh"><strong id="tcount">À placer</strong><input id="filter" type="search" placeholder="Chercher un élève" aria-label="Chercher un élève"><button id="tgl" class="ib" type="button" aria-label="Réduire ou ouvrir la liste">▾</button></div><div id="chips"></div></section>
+<section id="tray"><div id="trayh"><strong id="tcount">À placer</strong><input id="filter" type="search" placeholder="Chercher un élève" aria-label="Chercher un élève"><button id="addst" class="ib" type="button" aria-label="Ajouter un élève">+</button><button id="tgl" class="ib" type="button" aria-label="Réduire ou ouvrir la liste">▾</button></div><div id="chips"></div></section>
 <div id="toast" hidden></div>
 <div id="dlg" hidden><form id="rform" class="card">
   <h2>Réglages</h2>
@@ -22,6 +22,12 @@
   <p id="rmsg" class="msg"></p>
   <div class="row"><button class="btn main" type="submit">Enregistrer</button><button id="rclose" class="btn" type="button">Fermer</button></div>
   <p id="rver" class="h"></p>
+</form><form id="aform" class="card" hidden>
+  <h2>Ajouter un élève</h2>
+  <label>Prénom et NOM<input id="an" type="text" autocomplete="off" autocapitalize="words" placeholder="Prénom NOM"></label>
+  <p class="h">Il sera ajouté sur une ligne en bas du Sheet des élèves. Rien d’autre n’y est modifié.</p>
+  <p id="amsg" class="msg"></p>
+  <div class="row"><button class="btn main" type="submit">Ajouter</button><button id="aclose" class="btn" type="button">Annuler</button></div>
 </form></div>
 <script src="app.js"></script>
 </body></html>

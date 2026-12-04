@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var APP_VERSION='8';
+var APP_VERSION='9';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=5,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
 var PAL=['#bfe3f5','#f9d5a7','#cfe8b8','#f4c1d6','#d9c8f2','#fbe7a1','#b9e6d9','#f2c4b3','#c9d6f7','#e3e3b0','#efd0ec','#e8d5bc','#f8c9c9'];
@@ -183,7 +183,7 @@ function commit(before){
     place=save.p;durs=save.d;var b=JSON.stringify(rec(n));
     if(a===b)return;
     var r=rec(n);
-    st.ops=st.ops.filter(function(o){return o.n!==n||o.sent});
+    st.ops=st.ops.filter(function(o){return o.n!==n||o.sent||o.add});
     st.ops.push({id:uid(),t:t,n:n,r:r});
   });
   place=cur.p;durs=cur.d;
@@ -197,8 +197,9 @@ function undo(){
 function buildView(){
   place={};durs={};
   Object.keys(st.srv).forEach(function(n){applyRec(n,st.srv[n])});
-  st.ops.forEach(function(o){applyRec(o.n,o.r)});
+  st.ops.forEach(function(o){if(!o.add)applyRec(o.n,o.r)});
   names=st.names.slice();
+  st.ops.forEach(function(o){if(o.add&&names.indexOf(o.n)<0)names.push(o.n)});
   normalize();
 }
 
@@ -225,14 +226,14 @@ function render(){
     var b=el('div','blk');pos(b,g.start,g.dur);b.style.background=PAL[dc[g.cid]];b.dataset.cid=g.cid;
     if(check(g.day,g.start,g.dur,g.cid,gs))b.classList.add('clash');
     if(sel&&sel.type==='group'&&sel.cid===g.cid)b.classList.add('sel');
-    var hd=el('div','hd','⋮');bindDrag(hd,function(){return {type:'group',cid:g.cid}});
+    var hd=el('div','hd');hd.appendChild(el('span','ht',fmt(g.start)));hd.appendChild(el('span','hdots','⋮'));
+    hd.title='Cours de '+fmt(g.start)+' à '+fmt(g.start+g.dur);bindDrag(hd,function(){return {type:'group',cid:g.cid}});
     hd.addEventListener('click',function(ev){ev.stopPropagation();if(justDragged)return;selectGroup(g.cid)});
     b.appendChild(hd);
     var sg=el('div','segs'),acc=g.start;
     g.members.forEach(function(n,i){
       var d=dur(n),s=el('div','seg'+(i?' sp':''));s.style.height=(d*PPM)+'px';s.dataset.name=n;
       if(sel&&sel.type==='student'&&sel.name===n)s.classList.add('sel');
-      if(!i)s.appendChild(el('span','tm',fmt(g.start)));
       s.appendChild(el('span','nm',shortName(n,wide)));
       acc+=d;
       bindDrag(s,function(){return {type:'student',name:n}});
@@ -404,7 +405,7 @@ function sync(){
   if(!st.url||!st.cle){lastErr='noconf';status();return Promise.resolve()}
   if(!navigator.onLine){status();return Promise.resolve()}
   syncing=true;again=false;status();
-  var sent=st.ops.map(function(o){o.sent=true;return {id:o.id,t:o.t,n:o.n,r:o.r}});
+  var sent=st.ops.map(function(o){o.sent=true;return o.add?{id:o.id,t:o.t,n:o.n,add:true}:{id:o.id,t:o.t,n:o.n,r:o.r}});
   return call({cle:st.cle,ops:sent}).then(function(res){
     if(!res||!res.ok)throw {code:res&&res.error==='cle'?'cle':'http'};
     var done={};(res.done||[]).forEach(function(id){done[id]=1});
@@ -448,10 +449,26 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 setInterval(function(){if(document.visibilityState==='visible'&&navigator.onLine&&!drag)sync()},2*60*1000);
 setInterval(function(){if(lastErr&&lastErr!=='cle'&&st.ops.length)sync()},30*1000);
 
+/* ---------- Ajouter un élève (une ligne en bas du Sheet des élèves) ---------- */
+function openDlg(which){$('rform').hidden=which!=='r';$('aform').hidden=which!=='a';$('dlg').hidden=false}
+$('addst').addEventListener('click',function(){$('an').value='';$('amsg').textContent='';$('amsg').className='msg';openDlg('a');setTimeout(function(){$('an').focus()},50)});
+$('aclose').addEventListener('click',function(){$('dlg').hidden=true});
+$('aform').addEventListener('submit',function(e){
+  e.preventDefault();
+  var n=$('an').value.replace(/\s+/g,' ').trim(),m=$('amsg');
+  if(!n){m.textContent='Écrivez le prénom et le nom.';m.className='msg err';return}
+  if(n.indexOf(',')>=0){m.textContent='Un seul élève à la fois, sans virgule.';m.className='msg err';return}
+  var low=n.toLowerCase();
+  if(allNames().some(function(x){return x.toLowerCase()===low})){m.textContent='Cet élève existe déjà.';m.className='msg err';return}
+  st.ops.push({id:uid(),t:Date.now(),n:n,add:true});
+  persist();buildView();render();status();scheduleSync();
+  $('dlg').hidden=true;toast(n+' ajouté. Il sera écrit en bas du Sheet des élèves.');
+});
+
 /* ---------- Réglages ---------- */
 function setMsg(t,cls){var m=$('rmsg');m.textContent=t;m.className='msg'+(cls?' '+cls:'')}
 $('reg').addEventListener('click',function(){
-  $('ru').value=st.url||'';$('rk').value=st.cle||'';setMsg('');$('rver').textContent='Version '+APP_VERSION;$('dlg').hidden=false;
+  $('ru').value=st.url||'';$('rk').value=st.cle||'';setMsg('');$('rver').textContent='Version '+APP_VERSION;openDlg('r');
 });
 $('rclose').addEventListener('click',function(){$('dlg').hidden=true});
 $('rform').addEventListener('submit',function(e){

@@ -1,7 +1,11 @@
 // Script du tableur « Emploi du temps (appli) » pour l'appli Emploi du temps.
-// Il n'ouvre JAMAIS le Sheet des élèves : les noms arrivent par une formule IMPORTRANGE
-// dans l'onglet « Élèves (lecture) » de ce tableur, qui ne peut que lire la source.
+// Les noms arrivent par une formule IMPORTRANGE dans l'onglet « Élèves (lecture) » de ce tableur.
+// Le Sheet des élèves n'est ouvert que pour une seule chose : ajouter un nouvel élève sur une
+// ligne vide tout en bas de la colonne A (fonction ajouterEleve). Rien d'autre n'y est jamais modifié.
+// Une case qui contient deux noms séparés par une virgule compte pour deux élèves.
 //
+// Après une mise à jour de ce fichier : coller, enregistrer, exécuter « installer » (pour accepter
+// les autorisations), puis Déployer > Gérer les déploiements > crayon > Nouvelle version > Déployer.
 // Installation :
 // 1. Dans ce tableur : Extensions > Apps Script, coller ce fichier.
 // 2. Exécuter « installer » une fois. La clé s'affiche dans le journal d'exécution.
@@ -14,7 +18,7 @@ var ONGLET_EDT = 'Emploi du temps';
 var ONGLET_NOMS = 'Élèves (lecture)';
 var ENTETE = ['Élève', 'Durée', 'Jour', 'Début', 'Ordre', 'Cours', 'Couleur', 'Modifié'];
 var JOURS = ['Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
-var VERSION = 1;
+var VERSION = 2;
 
 function installer() {
   var ss = SpreadsheetApp.getActive();
@@ -46,7 +50,7 @@ function reponse(o) {
 
 function T(v) { return v == null ? '' : String(v).trim(); }
 
-// Requête : { cle, ops: [{ id, t, n, r }] }, r = fiche de l'élève ou null.
+// Requête : { cle, ops: [{ id, t, n, r }] }, r = fiche de l'élève ou null ; { id, t, n, add: true } ajoute un élève.
 // Fiche : { d: durée ou '', j: jour (0 à 3) ou -1, s: début en minutes, o: ordre, c: cours, k: couleur }
 function doPost(e) {
   var q;
@@ -72,6 +76,8 @@ function doPost(e) {
       if (paires.length) props.setProperty('RENOMS', JSON.stringify(dernieres(renoms, 200)));
     }
     if (noms) props.setProperty('NOMS', JSON.stringify(noms));
+    if (noms && separerPaires(fiches, noms)) modifie = true;
+    var ajouts = JSON.parse(props.getProperty('AJOUTS') || '[]');
 
     // Modifications : la plus récente gagne, chacune n'est appliquée qu'une fois
     var faits = JSON.parse(props.getProperty('FAITS') || '[]'), done = [];
@@ -80,6 +86,11 @@ function doPost(e) {
       done.push(op.id);
       if (faits.indexOf(op.id) >= 0) return;
       faits.push(op.id);
+      if (op.add) {
+        var nom = T(op.n).replace(/\s+/g, ' ');
+        if (nom.length <= 80 && ajouterEleve(nom) && ajouts.indexOf(nom) < 0) ajouts.push(nom);
+        return;
+      }
       var n = T(op.n), k = 0;
       while (renoms[n] && k++ < 10) n = renoms[n];
       var cur = fiches[n], t = +op.t || 0;
@@ -87,11 +98,16 @@ function doPost(e) {
       fiches[n] = fiche(op.r, t);
       modifie = true;
     });
-    props.setProperty('FAITS', JSON.stringify(faits.slice(-1000)));
+    props.setProperty('FAITS', JSON.stringify(faits.slice(-400)));
     if (modifie) ecrireFiches(ss, fiches);
 
+    // Un élève ajouté reste dans la liste tant que l'IMPORTRANGE ne l'a pas encore recopié
+    if (noms) ajouts = ajouts.filter(function (a) { return noms.indexOf(a) < 0; });
+    props.setProperty('AJOUTS', JSON.stringify(ajouts));
+    var liste = noms ? noms.concat(ajouts.length ? [''].concat(ajouts) : []) : null;
+
     var rows = Object.keys(fiches).map(function (n) { var f = fiches[n]; f.n = n; return f; });
-    return reponse({ ok: true, version: VERSION, noms: noms, rows: rows, done: done });
+    return reponse({ ok: true, version: VERSION, noms: liste, rows: rows, done: done });
   } finally {
     verrou.releaseLock();
   }
@@ -171,8 +187,49 @@ function lireNoms(ss) {
   var g = f.getRange('A1:A400').getDisplayValues().map(function (r) { return T(r[0]); });
   if (!g[0] || g[0].charAt(0) === '#' || /^(Loading|Chargement)/i.test(g[0])) return null;
   while (g.length && !g[g.length - 1]) g.pop();
+  // « Alexandre AUBRAY, Pascale ISOLERI » : deux élèves
+  var out = [];
+  g.forEach(function (x) {
+    if (!x) { out.push(''); return; }
+    x.split(',').forEach(function (p) { p = T(p); if (p) out.push(p); });
+  });
+  g = out;
   var pleins = g.filter(function (x) { return x; }).length;
   return pleins ? g : null;
+}
+
+// Une fiche au nom d'une case double (« A, B ») devient deux fiches de 20 min dans le même cours.
+function separerPaires(fiches, noms) {
+  var change = false;
+  Object.keys(fiches).forEach(function (n) {
+    if (n.indexOf(',') < 0) return;
+    var parts = n.split(',').map(T).filter(function (p) { return p; });
+    if (parts.length < 2 || parts.some(function (p) { return noms.indexOf(p) < 0 || fiches[p]; })) return;
+    var f = fiches[n], t = Date.now();
+    parts.forEach(function (p) {
+      fiches[p] = { d: 20, j: f.j, s: f.s, o: f.o, c: f.c, k: f.k, t: t };
+    });
+    delete fiches[n];
+    change = true;
+  });
+  return change;
+}
+
+// Ajoute un élève sur une ligne vide tout en bas du Sheet des élèves. Ne touche à rien d'autre.
+function ajouterEleve(nom) {
+  if (!nom) return false;
+  var f = SpreadsheetApp.openById(SOURCE_ELEVES).getSheetByName('Élèves');
+  if (!f) return false;
+  var last = f.getLastRow();
+  var col = last ? f.getRange(1, 1, last, 1).getDisplayValues() : [];
+  var deja = col.some(function (r) {
+    return T(r[0]).split(',').some(function (p) { return T(p).toLowerCase() === nom.toLowerCase(); });
+  });
+  if (deja) return true;
+  var cel = f.getRange(last + 1, 1);
+  cel.setNumberFormat('@');
+  cel.setValue(nom);
+  return true;
 }
 
 // Repère les renommages : un nom disparu remplacé, au même endroit de la liste, par un nom nouveau.

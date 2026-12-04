@@ -9,7 +9,8 @@ Appli web installable (PWA) pour organiser l'emploi du temps des cours de musiqu
 
 ## Données
 
-- Les noms viennent du Sheet des élèves, **en lecture seule** : le script ne l'ouvre jamais. Une formule `IMPORTRANGE` du tableur dédié en recopie la colonne A dans l'onglet « Élèves (lecture) ».
+- Les noms viennent du Sheet des élèves par une formule `IMPORTRANGE` du tableur dédié (onglet « Élèves (lecture) »). Une case avec deux noms séparés par une virgule compte pour deux élèves.
+- Le bouton + ajoute un élève : le script l'écrit sur une ligne vide tout en bas de la colonne A du Sheet des élèves. C'est la seule écriture faite dans ce Sheet.
 - L'emploi du temps est dans l'onglet « Emploi du temps » du tableur dédié.
 - Aucune donnée d'élève ni aucune clé n'est dans ce dépôt. L'adresse du script et la clé se saisissent dans Réglages (⚙), sur chaque appareil.
 
