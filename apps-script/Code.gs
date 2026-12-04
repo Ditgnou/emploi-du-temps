@@ -22,7 +22,10 @@ function installer() {
   edt.getRange(1, 1, 1, ENTETE.length).setValues([ENTETE]).setFontWeight('bold');
   edt.setFrozenRows(1);
   var noms = ss.getSheetByName(ONGLET_NOMS) || ss.insertSheet(ONGLET_NOMS);
-  noms.getRange('A1').setFormula('=IMPORTRANGE("' + SOURCE_ELEVES + '","Élèves!A2:A400")');
+  // Le séparateur des formules dépend de la langue du tableur (« ; » en français)
+  var sep = /^(en|ja|zh|ko|th|he|hi)/.test(ss.getSpreadsheetLocale()) ? ',' : ';';
+  if (!/IMPORTRANGE/i.test(noms.getRange('A1').getFormula()) || noms.getRange('A1').getDisplayValue() === '#ERROR!')
+    noms.getRange('A1').setFormula('=IMPORTRANGE("' + SOURCE_ELEVES + '"' + sep + '"\'Élèves\'!A2:A400")');
   var props = PropertiesService.getScriptProperties();
   if (!props.getProperty('CLE')) creerCle(); else Logger.log('Clé déjà créée : ' + props.getProperty('CLE'));
 }
