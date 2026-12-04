@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1f3a63">
+<title>Emploi du temps</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top"><h1>Emploi du temps</h1><span id="stat" class="pill">Chargement…</span><button id="undo" class="ib" type="button" aria-label="Annuler la dernière action" disabled>↶</button><button id="refresh" class="ib" type="button" aria-label="Synchroniser maintenant">⟳</button><button id="reg" class="ib" type="button" aria-label="Réglages">⚙</button></header>
+<div id="gridwrap"><div id="days"></div><div id="gbody"></div></div>
+<div id="info"></div>
+<section id="tray"><div id="trayh"><strong id="tcount">À placer</strong><input id="filter" type="search" placeholder="Chercher un élève" aria-label="Chercher un élève"><button id="tgl" class="ib" type="button" aria-label="Réduire ou ouvrir la liste">▾</button></div><div id="chips"></div></section>
+<div id="toast" hidden></div>
+<div id="dlg" hidden><form id="rform" class="card">
+  <h2>Réglages</h2>
+  <label>Adresse du script (finit par /exec)<input id="ru" type="url" autocomplete="off" spellcheck="false"></label>
+  <label>Clé<input id="rk" type="text" autocomplete="off" spellcheck="false"></label>
+  <p id="rmsg" class="msg"></p>
+  <div class="row"><button class="btn main" type="submit">Enregistrer</button><button id="rclose" class="btn" type="button">Fermer</button></div>
+  <p id="rver" class="h"></p>
+</form></div>
+<script src="app.js"></script>
+</body></html>

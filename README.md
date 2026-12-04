@@ -1,0 +1,26 @@
+# Emploi du temps
+
+Appli web installable (PWA) pour organiser l'emploi du temps des cours de musique, hors connexion, synchronisée entre téléphone, tablette et ordinateur.
+
+- Grille du mardi au vendredi, de 13h à 21h, par pas de 10 minutes. Ensemble fixe le jeudi de 19h30 à 21h.
+- Un cours regroupe 1 à 4 élèves ; sa durée est la somme des leurs (20 ou 30 min par élève, 20 par défaut).
+- À la souris on glisse directement, au doigt on maintient appuyé puis on glisse, ou on touche un élève puis un créneau.
+- Tout est gardé dans l'appareil (IndexedDB) et l'appli s'ouvre sans réseau (service worker).
+
+## Données
+
+- Les noms viennent du Sheet des élèves, **en lecture seule** : le script ne l'ouvre jamais. Une formule `IMPORTRANGE` du tableur dédié en recopie la colonne A dans l'onglet « Élèves (lecture) ».
+- L'emploi du temps est dans l'onglet « Emploi du temps » du tableur dédié.
+- Aucune donnée d'élève ni aucune clé n'est dans ce dépôt. L'adresse du script et la clé se saisissent dans Réglages (⚙), sur chaque appareil.
+
+## Synchronisation
+
+- Chaque modification d'un élève part avec son heure. Le script garde, pour chaque élève, la modification la plus récente : la dernière modification gagne.
+- Les modifications faites hors connexion attendent dans l'appareil et partent au retour du réseau. Chacune porte un identifiant, le script ne l'applique jamais deux fois.
+- Si un nom change dans le Sheet des élèves au même endroit de la liste, l'emploi du temps suit le nouveau nom.
+
+## Installation du script
+
+Voir l'en-tête de `apps-script/Code.gs`.
+
+Après une modification du code, changer `VERSION` dans `sw.js` et `APP_VERSION` dans `app.js`.
