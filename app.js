@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var APP_VERSION='12';
+var APP_VERSION='13';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=5,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
 var PAL=['#bfe3f5','#f9d5a7','#cfe8b8','#f4c1d6','#d9c8f2','#fbe7a1','#b9e6d9','#f2c4b3','#c9d6f7','#e3e3b0','#efd0ec','#e8d5bc','#f8c9c9'];
@@ -500,7 +500,7 @@ $('refresh').addEventListener('click',function(){sync()});
 $('filter').addEventListener('input',renderTray);
 /* Liste « À placer » repliable ; repliée par défaut sur téléphone */
 function setTray(closed,save){
-  document.body.classList.toggle('tc',closed);$('tgl').textContent=closed?'▴':'▾';
+  document.body.classList.toggle('tc',closed);$('tgl').textContent=(window.innerWidth<700)===closed?'▾':'▴';
   if(save)try{localStorage.setItem('edt.tray',closed?'1':'0')}catch(_){}
 }
 (function(){var v=null;try{v=localStorage.getItem('edt.tray')}catch(_){}setTray(v==null?window.innerWidth<700:v==='1',false)})();

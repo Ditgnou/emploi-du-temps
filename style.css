@@ -99,3 +99,11 @@ body.tc #tray .ib{background:#fff}
 #days .dt{font-weight:500;color:var(--muted);font-size:.72rem;margin-left:5px}
 #ttot{font-size:.8rem;color:var(--muted);white-space:nowrap}
 body.tc #ttot{color:#dfe6f0}
+
+/* Téléphone : la barre du bas d'Android capte les touchers, donc liste et barre d'info passent en haut */
+@media (max-width:699px){
+ #top{order:0}#tray{order:1;border-top:0;border-bottom:2px solid var(--accent);padding-bottom:0}
+ #info{order:2;border-top:0;border-bottom:1px solid var(--line)}
+ #gridwrap{order:3;padding-bottom:max(env(safe-area-inset-bottom,0px),24px)}
+ body.tc #tray{border-bottom:0}
+}

@@ -5,7 +5,7 @@ Appli web installable (PWA) pour organiser l'emploi du temps des cours de musiqu
 - Grille du mardi au vendredi, de 13h à 21h, par pas de 5 minutes. Ensemble de clarinettes fixe le jeudi de 19h30 à 21h, affiché comme un cours mais non déplaçable.
 - Un cours regroupe un ou plusieurs élèves, sans limite ; sa durée est la somme des leurs (20 ou 30 min par élève, 20 par défaut).
 - Seul le glisser déplace : à la souris directement, au doigt en maintenant appuyé puis en glissant. Toucher un élève affiche sa durée (20 ou 30 min) et le bouton Retirer.
-- Sur téléphone, la liste « À placer » est repliée (toucher « À placer » ou ▴ pour l'ouvrir) et se referme pendant un glisser. Pincer la grille à deux doigts l'élargit pour lire les noms en entier.
+- Sur téléphone, la liste « À placer » est en haut, repliée (toucher « À placer » ou ▾ pour l'ouvrir), pour rester loin de la zone de gestes d'Android et se referme pendant un glisser. Pincer la grille à deux doigts l'élargit pour lire les noms en entier.
 - Tout est gardé dans l'appareil (IndexedDB) et l'appli s'ouvre sans réseau (service worker).
 
 ## Données
