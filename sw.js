@@ -1,5 +1,5 @@
 // Change VERSION à chaque mise à jour de l'appli (et APP_VERSION dans app.js)
-var VERSION='v6';
+var VERSION='v7';
 var SHELL='shell-'+VERSION;
 var FILES=['./','index.html','style.css','app.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
 // Tous les fichiers d'une version sont téléchargés ensemble, jamais mélangés avec ceux d'une autre version

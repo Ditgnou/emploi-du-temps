@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var APP_VERSION='6';
+var APP_VERSION='7';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=10,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
 var PAL=['#bfe3f5','#f9d5a7','#cfe8b8','#f4c1d6','#d9c8f2','#fbe7a1','#b9e6d9','#f2c4b3','#c9d6f7','#e3e3b0','#efd0ec','#e8d5bc','#f8c9c9'];
@@ -332,7 +332,7 @@ function startDrag(p,e){
   }
   var ghost=el('div','ghost',pl.type==='student'?shortName(pl.name,false)+' · '+dur(pl.name)+' min':'Cours');
   document.body.appendChild(ghost);
-  drag={pl:pl,id:p.id,x:e?e.clientX:p.e0.x,y:e?e.clientY:p.e0.y,ghost:ghost,tgt:null,prev:null,raf:0,lift:p.el.classList.contains('hd')?p.el.parentNode:p.el};
+  drag={label:ghost.textContent,pl:pl,id:p.id,x:e?e.clientX:p.e0.x,y:e?e.clientY:p.e0.y,ghost:ghost,tgt:null,prev:null,raf:0,lift:p.el.classList.contains('hd')?p.el.parentNode:p.el};
   drag.lift.classList.add('lifting');press=null;
   try{if(navigator.vibrate)navigator.vibrate(12)}catch(_){}
   updateDrag();tick();
@@ -365,9 +365,15 @@ function updateDrag(){
   var t=resolveTarget(d.x,d.y,d.pl);d.tgt=t;
   if(d.prev){d.prev.remove();d.prev=null}
   trayEl.classList.toggle('drop',!!t&&t.kind==='tray');
-  if(!t||t.kind==='tray')return;
+  d.ghost.classList.remove('bad');
+  if(!t){d.ghost.textContent=d.label;return}
+  if(t.kind==='tray'){d.ghost.textContent='Retirer';return}
   var r=run(targetFn(d.pl,t),false),pv=el('div','prev'+(r.err?' bad':''));
-  if(t.kind==='join')pos(pv,r.start!=null?r.start:t.g.start,t.g.dur+dur(d.pl.name));else pos(pv,t.start,t.dur);
+  var s0=t.kind==='join'?(r.start!=null?r.start:t.g.start):t.start,len=t.kind==='join'?t.g.dur+dur(d.pl.name):t.dur;
+  pos(pv,s0,len);
+  /* L'étiquette montre l'heure de début (et de fin) là où le cours tomberait */
+  d.ghost.textContent=DAYS[t.kind==='join'?t.g.day:t.day].slice(0,3)+'. '+fmt(s0)+' – '+fmt(s0+len);
+  if(r.err)d.ghost.classList.add('bad');
   cols[t.kind==='join'?t.g.day:t.day].appendChild(pv);d.prev=pv;
 }
 function tick(){

@@ -71,6 +71,8 @@ body.tc #chips,body.tc #filter{display:none}
 .chip.sel i{background:rgba(255,255,255,.25);color:#fff;border-color:rgba(255,255,255,.6)}
 #chips .none{color:var(--muted);font-size:.82rem;padding:4px 0}
 .ghost{position:fixed;z-index:50;pointer-events:none;background:var(--accent);color:#fff;border-radius:10px;padding:7px 11px;font-size:.82rem;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.3);white-space:nowrap}
+
+.ghost.bad{background:var(--bad)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(34dvh + 8px);background:#1b2430;color:#fff;padding:9px 14px;border-radius:10px;font-size:.85rem;z-index:60;max-width:90vw;text-align:center}
 #toast[hidden],#dlg[hidden]{display:none}
 #dlg{position:fixed;inset:0;z-index:70;background:rgba(20,28,40,.45);display:flex;align-items:center;justify-content:center;padding:16px}
