@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var APP_VERSION='5';
+var APP_VERSION='6';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=10,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
 var PAL=['#bfe3f5','#f9d5a7','#cfe8b8','#f4c1d6','#d9c8f2','#fbe7a1','#b9e6d9','#f2c4b3','#c9d6f7','#e3e3b0','#efd0ec','#e8d5bc','#f8c9c9'];
@@ -125,14 +125,22 @@ function opNew(n,day,start){
   delete place[n]; var list=groups(),e=check(day,start,dur(n),null,list); if(e)return {err:e};
   place[n]={day:day,start:start,order:0,cid:newCid(),color:pickColor(list)};
 }
+/* Place pour un cours qui grandit de « extra » minutes : d'abord vers le bas, sinon il avance son début */
+function fit(g,d,extra,list){
+  var ks=[];for(var k=0;k<extra;k+=STEP)ks.push(k);ks.push(extra);
+  var e0=null;
+  for(var i=0;i<ks.length;i++){var e=check(g.day,g.start-ks[i],d,g.cid,list);if(!e)return {start:g.start-ks[i]};if(!e0)e0=e}
+  return {err:e0};
+}
 function opJoin(n,cid,idx){
   var cur=place[n]; if(cur&&cur.cid===cid){var same=groups().filter(function(g){return g.cid===cid})[0];if(same&&same.members.length===1)return {};
     var pos=same.members.indexOf(n); if(pos>=0&&pos<idx)idx--;}
   delete place[n]; var list=groups(),g=list.filter(function(x){return x.cid===cid})[0];
   if(!g)return {err:'Cours introuvable.'};
-  var e=check(g.day,g.start,g.dur+dur(n),cid,list); if(e)return {err:e};
+  var f=fit(g,g.dur+dur(n),dur(n),list); if(f.err)return {err:f.err};
   var mem=g.members.slice(); mem.splice(Math.max(0,Math.min(idx,mem.length)),0,n);
-  mem.forEach(function(x,i){place[x]={day:g.day,start:g.start,order:i,cid:g.cid,color:g.color}});
+  mem.forEach(function(x,i){place[x]={day:g.day,start:f.start,order:i,cid:g.cid,color:g.color}});
+  return {start:f.start};
 }
 function opMoveGroup(cid,day,start){
   var list=groups(),g=list.filter(function(x){return x.cid===cid})[0]; if(!g)return {err:'Cours introuvable.'};
@@ -142,9 +150,10 @@ function opMoveGroup(cid,day,start){
 function opUnplace(n){delete place[n]}
 function opUnplaceGroup(cid){Object.keys(place).forEach(function(n){if(place[n].cid===cid)delete place[n]})}
 function opDur(n,d){
-  durs[n]={d:d,c:true}; var p=place[n]; if(!p)return;
+  var old=dur(n);durs[n]={d:d,c:true}; var p=place[n]; if(!p)return;
   var list=groups(),g=list.filter(function(x){return x.cid===p.cid})[0];
-  var e=check(g.day,g.start,g.dur,g.cid,list); if(e)return {err:e};
+  var f=fit(g,g.dur,Math.max(0,d-old),list); if(f.err)return {err:f.err};
+  g.members.forEach(function(x){place[x].start=f.start});
 }
 function snapshot(){return JSON.stringify({p:place,d:durs})}
 function restore(s){var o=JSON.parse(s);place=o.p;durs=o.d}
@@ -358,7 +367,7 @@ function updateDrag(){
   trayEl.classList.toggle('drop',!!t&&t.kind==='tray');
   if(!t||t.kind==='tray')return;
   var r=run(targetFn(d.pl,t),false),pv=el('div','prev'+(r.err?' bad':''));
-  if(t.kind==='join')pos(pv,t.g.start,t.g.dur+dur(d.pl.name));else pos(pv,t.start,t.dur);
+  if(t.kind==='join')pos(pv,r.start!=null?r.start:t.g.start,t.g.dur+dur(d.pl.name));else pos(pv,t.start,t.dur);
   cols[t.kind==='join'?t.g.day:t.day].appendChild(pv);d.prev=pv;
 }
 function tick(){
