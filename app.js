@@ -1,9 +1,9 @@
 (function(){
 'use strict';
-var APP_VERSION='2';
+var APP_VERSION='3';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=10,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
-var PAL=['#bfe3f5','#f9d5a7','#cfe8b8','#f4c1d6','#d9c8f2','#fbe7a1','#b9e6d9','#f2c4b3','#c9d6f7','#e3e3b0'];
+var PAL=['#8fc4f2','#ffb57d','#9ddc8f','#f39bc0','#bfa2f2','#fbe07a','#7fd8c8','#f2907e','#9eaaf5','#d2e47c','#e3a3e8','#e8c79a','#a8e2f5','#c4c9a4'];
 var PART=['DE','DU','DES','LE','LA','VAN','VON','EL','DI','DA'];
 var $=function(id){return document.getElementById(id)};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -98,6 +98,23 @@ function check(day,start,d,ignore,list){
   return null;
 }
 function newCid(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+/* Couleur affichée : celle du cours, sauf si un cours voisin (même jour à moins de 30 min,
+   ou jour d'à côté au même moment) a déjà la même ; on prend alors la moins utilisée. */
+function displayColors(list){
+  var out={},used=PAL.map(function(){return 0});
+  var order=list.slice().sort(function(a,b){return a.day-b.day||a.start-b.start});
+  function near(a,b){
+    if(a.day===b.day)return a.start<b.start+b.dur+30&&b.start<a.start+a.dur+30;
+    return Math.abs(a.day-b.day)===1&&a.start<b.start+b.dur&&b.start<a.start+a.dur;
+  }
+  order.forEach(function(g){
+    var ban={};order.forEach(function(h){if(h!==g&&out[h.cid]!=null&&near(g,h))ban[out[h.cid]]=1});
+    var c=g.color%PAL.length;
+    if(ban[c]){var best=-1;PAL.forEach(function(_,i){if(!ban[i]&&(best<0||used[i]<used[best]))best=i});if(best>=0)c=best}
+    out[g.cid]=c;used[c]++;
+  });
+  return out;
+}
 function pickColor(list){
   var cnt=PAL.map(function(_,i){return list.filter(function(g){return g.color===i}).length});
   var best=0;cnt.forEach(function(c,i){if(c<cnt[best])best=i});return best;
@@ -191,12 +208,12 @@ function buildSkeleton(){
   });
 }
 function render(){
-  gs=groups();
+  gs=groups();var dc=displayColors(gs);
   var wide=cols[0].clientWidth>=135;
   cols.forEach(function(c){c.textContent='';c.classList.toggle('wide',wide)});
   var ens=el('div','ens');ens.appendChild(el('span','tm','19:30 · 🔒'));ens.appendChild(el('span','nm','Ensemble de clarinettes'));pos(ens,ENS.s,ENS.e-ENS.s);cols[ENS.day].appendChild(ens);
   gs.forEach(function(g){
-    var b=el('div','blk');pos(b,g.start,g.dur);b.style.background=PAL[g.color%PAL.length];b.dataset.cid=g.cid;
+    var b=el('div','blk');pos(b,g.start,g.dur);b.style.background=PAL[dc[g.cid]];b.dataset.cid=g.cid;
     if(check(g.day,g.start,g.dur,g.cid,gs))b.classList.add('clash');
     if(sel&&sel.type==='group'&&sel.cid===g.cid)b.classList.add('sel');
     var hd=el('div','hd','⋮');bindDrag(hd,function(){return {type:'group',cid:g.cid}});
