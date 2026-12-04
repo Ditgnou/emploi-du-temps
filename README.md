@@ -29,4 +29,4 @@ Après une modification du code, changer `VERSION` dans `sw.js` et `APP_VERSION`
 
 ## Démo
 
-`demo.html` (https://ditgnou.github.io/emploi-du-temps/demo.html) est une copie de démonstration, avec des noms inventés (`demo-data.js`). Elle n'est reliée à aucun tableur : les changements restent dans l'appareil de la personne qui l'essaie. Le bouton ⟲ (deux touchers) remet la démo à zéro.
+`demo.html` (https://ditgnou.github.io/emploi-du-temps/demo.html) est une copie de démonstration, avec les vrais noms des élèves (`demo-data.js`, choix d'Auguste le 2026-12-04). Elle n'est reliée à aucun tableur : les changements restent dans l'appareil de la personne qui l'essaie. Le bouton ⟲ (deux touchers) remet la démo à zéro.

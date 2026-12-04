@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var APP_VERSION='15';
+var APP_VERSION='16';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=5,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
 var PAL=['#bfe3f5','#f9d5a7','#cfe8b8','#f4c1d6','#d9c8f2','#fbe7a1','#b9e6d9','#f2c4b3','#c9d6f7','#e3e3b0','#efd0ec','#e8d5bc','#f8c9c9'];
@@ -14,7 +14,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 /* ---------- Stockage local (IndexedDB, localStorage en secours) ---------- */
 /* Démo : données intégrées (demo-data.js), gardées seulement dans l'appareil, jamais envoyées */
 var DEMO=window.EDT_DEMO||null;
-var KEY=DEMO?'edt.demo.v1':'edt.state.v1',dbp=null;
+var KEY=DEMO?'edt.demo.v2':'edt.state.v1',dbp=null;
 function db(){
   if(!dbp)dbp=new Promise(function(res,rej){
     if(!window.indexedDB)return rej(new Error('idb'));
