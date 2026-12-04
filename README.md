@@ -26,3 +26,7 @@ Appli web installable (PWA) pour organiser l'emploi du temps des cours de musiqu
 Voir l'en-tête de `apps-script/Code.gs`.
 
 Après une modification du code, changer `VERSION` dans `sw.js` et `APP_VERSION` dans `app.js`.
+
+## Démo
+
+`demo.html` (https://ditgnou.github.io/emploi-du-temps/demo.html) est une copie de démonstration, avec des noms inventés (`demo-data.js`). Elle n'est reliée à aucun tableur : les changements restent dans l'appareil de la personne qui l'essaie. Le bouton ⟲ (deux touchers) remet la démo à zéro.

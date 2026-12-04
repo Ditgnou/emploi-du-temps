@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var APP_VERSION='14';
+var APP_VERSION='15';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=5,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
 var PAL=['#bfe3f5','#f9d5a7','#cfe8b8','#f4c1d6','#d9c8f2','#fbe7a1','#b9e6d9','#f2c4b3','#c9d6f7','#e3e3b0','#efd0ec','#e8d5bc','#f8c9c9'];
@@ -12,7 +12,9 @@ function fmt(m){return pad(Math.floor(m/60))+':'+pad(m%60)}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 
 /* ---------- Stockage local (IndexedDB, localStorage en secours) ---------- */
-var KEY='edt.state.v1',dbp=null;
+/* Démo : données intégrées (demo-data.js), gardées seulement dans l'appareil, jamais envoyées */
+var DEMO=window.EDT_DEMO||null;
+var KEY=DEMO?'edt.demo.v1':'edt.state.v1',dbp=null;
 function db(){
   if(!dbp)dbp=new Promise(function(res,rej){
     if(!window.indexedDB)return rej(new Error('idb'));
@@ -410,6 +412,7 @@ function call(body){
     .then(function(r){if(!r.ok)throw {code:'http'};return r.json()},function(){throw {code:'net'}});
 }
 function sync(){
+  if(DEMO){status();return Promise.resolve()}
   if(syncing){again=true;return Promise.resolve()}
   if(!st.url||!st.cle){lastErr='noconf';status();return Promise.resolve()}
   if(!navigator.onLine){status();return Promise.resolve()}
@@ -450,6 +453,7 @@ function status(){
   else if(lastErr){t='Tableur injoignable'+(wait?' · en attente':'');k='bad'}
   else if(wait)t='Modifications en attente…';
   else if(st.lastSync){t='Synchronisé à '+hm(st.lastSync);k='ok'}
+  if(DEMO){t='Démo · rien n’est envoyé';k=''}
   var s=$('stat');s.textContent=t;s.className='pill'+(k?' '+k:'');
 }
 window.addEventListener('online',function(){sync()});
@@ -471,7 +475,7 @@ $('aform').addEventListener('submit',function(e){
   if(allNames().some(function(x){return x.toLowerCase()===low})){m.textContent='Cet élève existe déjà.';m.className='msg err';return}
   st.ops.push({id:uid(),t:Date.now(),n:n,add:true});
   persist();buildView();render();status();scheduleSync();
-  $('dlg').hidden=true;toast(n+' ajouté. Il sera écrit en bas du Sheet des élèves.');
+  $('dlg').hidden=true;toast(DEMO?n+' ajouté (démo : rien n’est écrit ailleurs).':n+' ajouté. Il sera écrit en bas du Sheet des élèves.');
 });
 
 /* ---------- Réglages ---------- */
@@ -496,7 +500,14 @@ $('rform').addEventListener('submit',function(e){
 /* ---------- Démarrage ---------- */
 buildSkeleton();
 $('undo').addEventListener('click',undo);
-$('refresh').addEventListener('click',function(){sync()});
+var resetArm=0;
+function resetDemo(){
+  if(Date.now()-resetArm>4000){resetArm=Date.now();toast('Touchez encore ⟲ pour remettre la démo à zéro.');return}
+  resetArm=0;st.ops=[];st.names=DEMO.names.slice();st.srv=JSON.parse(JSON.stringify(DEMO.srv));undoStack=[];sel=null;
+  persist();buildView();render();status();toast('Démo remise à zéro.');
+}
+if(DEMO){$('refresh').textContent='⟲';$('refresh').setAttribute('aria-label','Remettre la démo à zéro');$('reg').hidden=true}
+$('refresh').addEventListener('click',function(){if(DEMO)resetDemo();else sync()});
 $('filter').addEventListener('input',renderTray);
 /* Liste « À placer » repliable ; repliée par défaut sur téléphone */
 function setTray(closed,save){
@@ -539,6 +550,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 
 kvGet(KEY).then(function(s){
   if(s&&typeof s==='object')st=Object.assign(st,s);
+  else if(DEMO){st.names=DEMO.names.slice();st.srv=JSON.parse(JSON.stringify(DEMO.srv));st.lastSync=1}
   st.ops.forEach(function(o){delete o.sent});
   buildView();render();status();sync();
 });

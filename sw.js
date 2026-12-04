@@ -1,7 +1,7 @@
 // Change VERSION à chaque mise à jour de l'appli (et APP_VERSION dans app.js)
-var VERSION='v14';
+var VERSION='v15';
 var SHELL='shell-'+VERSION;
-var FILES=['./','index.html','style.css','app.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png'];
+var FILES=['./','index.html','style.css','app.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','demo.html','demo-data.js'];
 // Tous les fichiers d'une version sont téléchargés ensemble, jamais mélangés avec ceux d'une autre version
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(SHELL).then(function(c){
@@ -59,7 +59,7 @@ var OFFLINE='<!doctype html><meta charset="utf-8"><meta name="viewport" content=
 self.addEventListener('fetch',function(e){
   var req=e.request; if(req.method!=='GET')return;
   var u=new URL(req.url); if(u.origin!==location.origin)return;
-  var key=(req.mode==='navigate'||u.pathname.endsWith('/'))?'index.html':req;
+  var key=/\/demo\.html$/.test(u.pathname)?'demo.html':(req.mode==='navigate'||u.pathname.endsWith('/'))?'index.html':req;
   e.respondWith(
     fromCache(key).then(function(hit){return hit&&hit.ok?clean(hit):fetch(req)})
       .catch(function(){return fetch(req)})
