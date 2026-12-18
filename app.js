@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var APP_VERSION='18';
+var APP_VERSION='19';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=5,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
 var PAL=['#bfe3f5','#f9d5a7','#cfe8b8','#f4c1d6','#d9c8f2','#fbe7a1','#b9e6d9','#f2c4b3','#c9d6f7','#e3e3b0','#efd0ec','#e8d5bc','#f8c9c9'];
@@ -100,6 +100,9 @@ function check(day,start,d,ignore,list){
   return null;
 }
 function newCid(){return 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+/* Teintes jaune / marron (pêche, jaune, saumon, kaki, beige) : jamais deux côte à côte */
+var BRUN=[1,5,7,9,11];
+function banColor(ban,c){ban[c]=1;if(BRUN.indexOf(c)>=0)BRUN.forEach(function(b){ban[b]=1})}
 /* Couleur affichée : celle du cours, sauf si un cours voisin (même jour à moins de 30 min,
    ou jour d'à côté au même moment) a déjà la même ; on prend alors la moins utilisée. */
 function displayColors(list){
@@ -110,7 +113,7 @@ function displayColors(list){
     return Math.abs(a.day-b.day)===1&&a.start<b.start+b.dur&&b.start<a.start+a.dur;
   }
   order.forEach(function(g){
-    var ban={};order.forEach(function(h){if(h!==g&&out[h.cid]!=null&&near(g,h))ban[out[h.cid]]=1});
+    var ban={};order.forEach(function(h){if(h!==g&&out[h.cid]!=null&&near(g,h))banColor(ban,out[h.cid])});
     var c=g.color%PAL.length;
     if(ban[c]){var best=-1;PAL.forEach(function(_,i){if(!ban[i]&&(best<0||used[i]<used[best]))best=i});if(best>=0)c=best}
     out[g.cid]=c;used[c]++;
