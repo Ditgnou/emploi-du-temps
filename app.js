@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var APP_VERSION='17';
+var APP_VERSION='18';
 var DAYS=['Mardi','Mercredi','Jeudi','Vendredi'],START=780,END=1260,STEP=5,PPM=1.6,DEF_DUR=20;
 var ENS={day:2,s:1170,e:1260};
 var PAL=['#bfe3f5','#f9d5a7','#cfe8b8','#f4c1d6','#d9c8f2','#fbe7a1','#b9e6d9','#f2c4b3','#c9d6f7','#e3e3b0','#efd0ec','#e8d5bc','#f8c9c9'];
@@ -472,7 +472,16 @@ $('aform').addEventListener('submit',function(e){
   if(!n){m.textContent='Écrivez le prénom et le nom.';m.className='msg err';return}
   if(n.indexOf(',')>=0){m.textContent='Un seul élève à la fois, sans virgule.';m.className='msg err';return}
   var low=n.toLowerCase();
-  if(allNames().some(function(x){return x.toLowerCase()===low})){m.textContent='Cet élève existe déjà.';m.className='msg err';return}
+  var ex=allNames().filter(function(x){return x.toLowerCase()===low})[0];
+  if(ex&&(place[ex]||names.indexOf(ex)>=0)){
+    /* Déjà connu : on le montre au lieu de refuser */
+    $('dlg').hidden=true;sel={type:'student',name:ex};
+    if(place[ex]){$('filter').value='';render();toast(ex+' est déjà sur l’emploi du temps ('+DAYS[place[ex].day]+' à '+fmt(place[ex].start+groupOffset(ex))+').');return}
+    setTray(false,false);$('filter').value=ex;render();
+    toast(ex+' est déjà dans la liste « À placer » : glissez-le sur l’emploi du temps.');return;
+  }
+  /* Ancien élève enlevé du Sheet : on le rajoute (sa fiche est gardée) */
+  if(ex){n=ex;$('filter').value=''}
   st.ops.push({id:uid(),t:Date.now(),n:n,add:true});
   persist();buildView();render();status();scheduleSync();
   $('dlg').hidden=true;toast(DEMO?n+' ajouté (démo : rien n’est écrit ailleurs).':n+' ajouté. Il sera écrit en bas du Sheet des élèves.');
