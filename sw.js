@@ -1,5 +1,5 @@
 // Change VERSION à chaque mise à jour de l'appli (et APP_VERSION dans app.js)
-var VERSION='18';
+var VERSION='19';
 // ditgnou.github.io héberge plusieurs applis qui partagent la même mémoire (Cache Storage).
 // D'autres applis effacent parfois les copies qui ne sont pas les leurs : on garde donc
 // aussi une copie de secours dans IndexedDB, que personne d'autre ne touche.
